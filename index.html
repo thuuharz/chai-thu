@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chai thư dạt vào bờ - Đảo của Ms. Nguyen Thao</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --s1:#aeeeff; --s2:#d6f8ff; --s3:#fff6d6; 
+  --sea1:#48e5df; --sea2:#29b6f6; 
+  --sand:#fff2cc; --sand2:#ffe49e; 
+  --leaf:#2ecc71; --trunk:#a06131; 
+  --sun:#fffdf0; --sun-core:#fffacd;
+  --accent:#ff6b8b; --violet:#7e57c2; 
+  --ink:#3d3554; --paper:#fffdf8; --glass:rgba(255,255,255,0.86); --gink:#3d3554;
+  --foot:#e6c88a;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light
+}
+
+/* Chế độ Hoàng hôn mộng mơ */
+body.sunset{
+  --s1:#ff8fa3; --s2:#ffb385; --s3:#ffe599;
+  --sea1:#4dd0e1; --sea2:#3949ab;
+  --sand:#ffe0b2; --sand2:#ffcc80;
+  --leaf:#26a69a; --trunk:#795548;
+  --sun:#fff3e0; --sun-core:#ffe082;
+  --foot:#e0b070;
+}
+
+/* Chế độ Đêm đầy sao */
+body.night{
+  --s1:#14183d; --s2:#2b2e63; --s3:#4a4e8c;
+  --sea1:#1a3a5c; --sea2:#0f2038;
+  --sand:#d7ccc8; --sand2:#bcaaa4;
+  --leaf:#1b5e20; --trunk:#4e342e;
+  --sun:#e8eaf6; --sun-core:#ffffff;
+  --foot:#a1887f;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Quicksand",system-ui,sans-serif;color:var(--gink);overflow:hidden;background:var(--s1);transition:background 1.2s ease}
+#scene{position:absolute;inset:0;width:100%;height:100%}
+#scene *{transition:fill 1.2s ease, stroke 1.2s ease, opacity 1s ease}
+.interactive,#bt,#waterZone{cursor:pointer;outline:none}
+.interactive:hover{filter:brightness(1.06) drop-shadow(0 3px 6px rgba(61,53,84,0.18))}
+.interactive:focus-visible,#bt:focus-visible{outline:3px solid var(--violet)}
+
+/* Chuyển động sóng, mây, bọt nước */
+.wl{fill:none;stroke:#fff;stroke-opacity:.65;stroke-width:2.5;animation:flow 11s linear infinite}
+@keyframes flow{to{transform:translateX(100px)}}
+.cl{animation:cloud 55s linear infinite alternate}
+.cl.b{animation-duration:70s;animation-direction:alternate-reverse}
+@keyframes cloud{to{transform:translateX(55px)}}
+.foam{animation:lap 6s ease-in-out infinite}
+@keyframes lap{50%{transform:translateY(-6px)}}
+.tw{animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2;transform:scale(1.15)}}
+.bob{animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(4deg)}}
+#bt{transition:transform 4s ease-in-out}
+
+/* Cua & Hải âu */
+.crab{animation:walk 9s ease-in-out infinite alternate}
+@keyframes walk{to{transform:translateX(170px)}}
+.crab.scared{animation-play-state:paused}
+.gull{animation:fly 24s linear infinite}
+.gull2{animation:fly2 30s linear infinite;animation-delay:7s}
+@keyframes fly{from{transform:translate(-60px,0)}50%{transform:translate(500px,-22px)}to{transform:translate(1100px,0)}}
+@keyframes fly2{from{transform:translate(1080px,15px)}50%{transform:translate(520px,-10px)}to{transform:translate(-80px,10px)}}
+.flap{animation:flap .85s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes flap{to{transform:scaleY(.45)}}
+
+/* Lá cờ bay nhẹ trong gió */
+.flag-wave{animation:waveFlag 3.5s ease-in-out infinite alternate;transform-origin:0px 0px}
+@keyframes waveFlag{0%{transform:skewY(0deg) scaleX(1)}50%{transform:skewY(-1.8deg) scaleX(0.98)}100%{transform:skewY(1.2deg) scaleX(1)}}
+
+/* Tia nắng, hạt bụi sáng & cánh hoa/lá bay */
+.sunbeam{animation:beam 8s ease-in-out infinite alternate}
+body.night .sunbeam{opacity:0!important}
+@keyframes beam{from{opacity:.16}to{opacity:.32}}
+.dust{animation:floatDust 7s ease-in-out infinite alternate}
+@keyframes floatDust{to{transform:translate(15px,-20px);opacity:.2}}
+
+.petal{animation:drift 16s linear infinite}
+.petal2{animation:drift 21s linear infinite;animation-delay:5s}
+@keyframes drift{
+  0%{transform:translate(-30px,-20px) rotate(0deg);opacity:0}
+  15%{opacity:.85}
+  85%{opacity:.85}
+  100%{transform:translate(1040px,360px) rotate(540deg);opacity:0}
+}
+
+/* Hiệu ứng ban đêm: Sao trời, sao băng & đom đóm */
+.night-only{opacity:0;pointer-events:none}
+body.night .night-only{opacity:1}
+.star-sky{animation:tw 2.5s ease-in-out infinite alternate}
+.shooting-star{stroke:#fff;stroke-width:2.5;stroke-linecap:round;opacity:0;animation:shoot 9s ease-out infinite}
+@keyframes shoot{
+  0%,75%{opacity:0;transform:translate(0,0)}
+  80%{opacity:1}
+  92%{opacity:0;transform:translate(-260px,130px)}
+  100%{opacity:0}
+}
+.firefly{fill:#fff59d;animation:fireflyFloat 6s ease-in-out infinite alternate}
+@keyframes fireflyFloat{
+  0%{transform:translate(0,0) scale(.8);opacity:.3}
+  50%{transform:translate(18px,-24px) scale(1.25);opacity:1}
+  100%{transform:translate(-12px,-40px) scale(.9);opacity:.4}
+}
+
+/* Đàn cá bơi dưới nước */
+.fish-school{animation:swimSchool 18s ease-in-out infinite alternate;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes swimSchool{
+  0%{transform:translateX(0px) translateY(0px)}
+  50%{transform:translateX(120px) translateY(-6px)}
+  100%{transform:translateX(240px) translateY(4px)}
+}
+.fish-school.flee{transform:translateX(380px) translateY(-15px) scale(.85)!important}
+
+/* Gợn sóng khi chạm mặt nước */
+.ripple{fill:none;stroke:#fff;stroke-width:2.5;animation:rippleExpand 1.4s ease-out forwards;pointer-events:none}
+@keyframes rippleExpand{
+  from{r:4;opacity:.9}
+  to{r:48;opacity:0}
+}
+
+/* Chú rùa con dạo chơi */
+.turtle-patrol{animation:turtleWalk 34s ease-in-out infinite}
+@keyframes turtleWalk{
+  0%,10%{transform:translate(820px,375px) scale(.95);opacity:0}
+  18%{opacity:1}
+  45%{transform:translate(730px,435px) scale(1.12) rotate(-12deg);opacity:1}
+  55%{transform:translate(725px,438px) scale(1.12) rotate(-8deg);opacity:1}
+  82%{transform:translate(820px,375px) scale(.95) rotate(165deg);opacity:1}
+  90%,100%{transform:translate(820px,375px) scale(.95) rotate(165deg);opacity:0}
+}
+.turtle-head,.turtle-flipper{transition:transform .35s ease}
+.turtle-hiding .turtle-head{transform:translateX(7px) scale(.6)}
+.turtle-hiding .turtle-flipper{transform:scale(.75)}
+
+/* Hiệu ứng thu hút khi chai đã dạt vào bờ */
+.ready #bt{filter:drop-shadow(0 0 14px var(--accent));animation:pulseBottle 2s infinite}
+@keyframes pulseBottle{50%{transform:translate(520px,462px) scale(1.14) rotate(45deg)}}
+
+.ui{position:absolute;z-index:5;background:var(--glass);backdrop-filter:blur(12px);border-radius:24px;color:var(--gink);box-shadow:0 8px 32px rgba(61,53,84,0.08);border:1px solid rgba(255,255,255,0.65)}
+#story{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:640px;margin:0 auto;padding:18px 24px;text-align:center}
+#line{margin:0 0 12px;font:600 1.08rem/1.6 "Mali",sans-serif}
+
+/* Cụm nút điều khiển góc trên */
+.top-controls{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:6;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill-btn{position:relative;padding:9px 15px;font:700 .86rem "Quicksand",sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .2s}
+.pill-btn:hover{background:#fff;transform:translateY(-1px)}
+
+/* Thông báo nhỏ khi chạm vào đồ vật */
+#toast{top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-10px);width:min(88vw,420px);padding:12px 18px;text-align:center;font:600 .95rem/1.45 "Mali",sans-serif;opacity:0;pointer-events:none;transition:.35s;background:rgba(255,255,255,0.95);color:var(--ink);box-shadow:0 10px 28px rgba(61,53,84,0.16);border:1.5px solid #ffd1dc}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.btn{font:700 1rem "Quicksand",sans-serif;background:linear-gradient(135deg,var(--accent),#ff8fa3);color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer;box-shadow:0 6px 20px rgba(255,107,139,0.3);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(255,107,139,0.4)}
+.btn:focus-visible,.pill-btn:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.btn.ghost:hover{background:rgba(0,0,0,0.05);transform:translateY(-2px)}
+
+.overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(61,53,84,0.42);backdrop-filter:blur(6px)}
+.overlay[hidden]{display:none}
+
+.paper{width:min(94vw,660px);max-height:88vh;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:12px 12px 32px 32px;padding:36px 30px 28px;border-top:12px solid var(--accent);box-shadow:0 0 0 8px rgba(255,228,153,0.65),0 25px 60px rgba(0,0,0,0.25);transform-origin:top;animation:unroll 1.1s cubic-bezier(0.1, 0.9, 0.2, 1)}
+@keyframes unroll{from{transform:scaleY(.03);opacity:0}to{transform:scaleY(1);opacity:1}}
+.paper h2{margin:0 0 16px;font:600 1.6rem/1.3 "Mali",sans-serif;color:var(--accent)}
+.paper p{margin:0 0 16px;font:400 1.1rem/1.9 "Mali",sans-serif;max-width:60ch;opacity:0;animation:fade .8s forwards}
+.paper .sign{text-align:right;font-weight:600;color:var(--violet)}
+@keyframes fade{to{opacity:1}}
+
+.cf{position:fixed;top:-20px;z-index:30;width:12px;height:16px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(800deg)}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Bãi biển tươi sáng của Ms. Nguyen Thao">
+<defs>
+<linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-260" x2="0" y2="240"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".6" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></linearGradient>
+<linearGradient id="gSea" gradientUnits="userSpaceOnUse" x1="0" y1="230" x2="0" y2="400"><stop offset="0" style="stop-color:var(--sea1)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient>
+<radialGradient id="gSun"><stop offset="0" style="stop-color:var(--sun)"/><stop offset="1" style="stop-color:var(--sun);stop-opacity:0"/></radialGradient>
+<linearGradient id="gBeam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<pattern id="pw" width="100" height="20" patternUnits="userSpaceOnUse"><path d="M0 10q25-8 50 0t50 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/></pattern>
+</defs>
+
+<!-- Bầu trời & Mặt trời / Mặt trăng -->
+<rect x="-1500" y="-1000" width="4000" height="1240" fill="url(#gSky)"/>
+<circle cx="190" cy="135" r="110" fill="url(#gSun)"/>
+<circle cx="190" cy="135" r="36" style="fill:var(--sun-core)" filter="drop-shadow(0 0 22px #fff)"/>
+
+<!-- Sao trời & Sao băng (chỉ hiện ở chế độ Đêm đầy sao) -->
+<g class="night-only">
+  <g fill="#fff">
+    <circle class="star-sky" cx="120" cy="55" r="1.8"/><circle class="star-sky" style="animation-delay:.7s" cx="310" cy="42" r="2.2"/>
+    <circle class="star-sky" style="animation-delay:1.3s" cx="470" cy="70" r="1.6"/><circle class="star-sky" style="animation-delay:.4s" cx="640" cy="38" r="2.4"/>
+    <circle class="star-sky" style="animation-delay:1.9s" cx="790" cy="65" r="1.8"/><circle class="star-sky" style="animation-delay:1.1s" cx="920" cy="45" r="2"/>
+    <circle class="star-sky" style="animation-delay:2.2s" cx="530" cy="115" r="1.5"/><circle class="star-sky" style="animation-delay:.9s" cx="840" cy="130" r="1.7"/>
+  </g>
+  <line class="shooting-star" x1="860" y1="45" x2="910" y2="20"/>
+</g>
+
+<!-- Tia nắng chiếu nhẹ xuống bãi biển -->
+<polygon class="sunbeam" points="190,135 50,450 280,450" fill="url(#gBeam)"/>
+<polygon class="sunbeam" style="animation-delay:3s" points="190,135 320,420 520,420" fill="url(#gBeam)"/>
+
+<!-- Mây trắng bồng bềnh pastel -->
+<g class="cl" fill="#fff" opacity=".92"><ellipse cx="160" cy="85" rx="65" ry="16"/><ellipse cx="205" cy="72" rx="40" ry="15"/><ellipse cx="560" cy="58" rx="55" ry="13"/><ellipse cx="900" cy="105" rx="52" ry="13"/></g>
+<g class="cl b" fill="#eaf6ff" opacity=".95"><ellipse cx="380" cy="128" rx="60" ry="12"/><ellipse cx="412" cy="118" rx="30" ry="10"/><ellipse cx="720" cy="78" rx="45" ry="10"/></g>
+
+<!-- Hạt bụi nắng lơ lửng trong không khí -->
+<g fill="#fff9c4" opacity=".75">
+  <circle class="dust" cx="260" cy="210" r="2.2"/>
+  <circle class="dust" style="animation-delay:1.5s" cx="440" cy="190" r="2.8"/>
+  <circle class="dust" style="animation-delay:3s" cx="630" cy="205" r="2"/>
+  <circle class="dust" style="animation-delay:4.2s" cx="340" cy="280" r="2.5"/>
+</g>
+
+<!-- Cánh hoa / lá cây bay lất phất theo gió biển -->
+<g pointer-events="none">
+  <ellipse class="petal" cx="0" cy="140" rx="5" ry="2.5" fill="#ffb3c6"/>
+  <ellipse class="petal2" cx="0" cy="210" rx="4.5" ry="2.2" fill="#a8e6cf"/>
+</g>
+
+<!-- Biển xanh pastel (Có thể chạm vào mặt nước để tạo gợn sóng & dọa cá) -->
+<g id="waterZone" aria-label="Mặt biển xanh">
+  <rect x="-1500" y="230" width="4000" height="180" fill="url(#gSea)"/>
+  <path d="M190 230l-55 170h110z" fill="#fff" opacity=".24"/>
+  <rect class="wl" x="-1600" y="250" width="4200" height="20" fill="url(#pw)"/>
+  <rect class="wl" style="animation-duration:13s" x="-1600" y="290" width="4200" height="20" fill="url(#pw)"/>
+  <rect class="wl" style="animation-duration:9s" x="-1600" y="330" width="4200" height="20" fill="url(#pw)"/>
+  <rect class="wl" style="animation-duration:11s" x="-1600" y="368" width="4200" height="20" fill="url(#pw)"/>
+</g>
+
+<!-- Đàn cá nhỏ nhiều màu sắc bơi lội ở vùng nước nông -->
+<g id="fishSchool" class="fish-school" pointer-events="none">
+  <g transform="translate(270, 355)">
+    <ellipse cx="0" cy="0" rx="8" ry="4" fill="#ff8a65"/><polygon points="-7,0 -13,-4 -13,4" fill="#ff8a65"/>
+    <ellipse cx="22" cy="8" rx="7" ry="3.5" fill="#ffd54f"/><polygon points="16,8 11,4.5 11,11.5" fill="#ffd54f"/>
+    <ellipse cx="14" cy="-9" rx="6.5" ry="3.2" fill="#ff80ab"/><polygon points="8,-9 3,-12 3,-6" fill="#ff80ab"/>
+    <ellipse cx="38" cy="-2" rx="7.5" ry="3.8" fill="#81d4fa"/><polygon points="31,-2 26,-5.5 26,1.5" fill="#81d4fa"/>
+  </g>
+</g>
+
+<!-- Lớp chứa hiệu ứng gợn sóng khi click mặt nước -->
+<g id="rippleLayer" pointer-events="none"></g>
+
+<!-- Đốm sáng lấp lánh trên mặt nước -->
+<g fill="#fff" pointer-events="none"><circle class="tw" cx="240" cy="262" r="2.5"/><circle class="tw" style="animation-delay:1s" cx="580" cy="300" r="3"/><circle class="tw" style="animation-delay:2s" cx="420" cy="280" r="2.5"/><circle class="tw" style="animation-delay:.5s" cx="750" cy="320" r="3"/><circle class="tw" style="animation-delay:1.5s" cx="900" cy="270" r="2"/></g>
+
+<!-- Cây dừa bên phải -->
+<g style="fill:var(--leaf)"><path d="M900 520Q892 440 880 372" fill="none" style="stroke:var(--trunk)" stroke-width="10" stroke-linecap="round"/><ellipse cx="906" cy="370" rx="35" ry="10" transform="rotate(-150 880 370)"/><ellipse cx="906" cy="370" rx="35" ry="10" transform="rotate(-95 880 370)"/><ellipse cx="906" cy="370" rx="35" ry="10" transform="rotate(-35 880 370)"/><ellipse cx="906" cy="370" rx="35" ry="10" transform="rotate(20 880 370)"/><circle cx="890" cy="390" r="7" fill="#7a4a2a"/><circle cx="905" cy="395" r="6" fill="#7a4a2a"/></g>
+
+<!-- Bãi cát vàng pastel ấm áp -->
+<path d="M-1500 402L0 402Q250 372 500 394T1000 388L2500 388V1400H-1500Z" style="fill:var(--sand)"/>
+<ellipse cx="620" cy="480" rx="160" ry="20" style="fill:var(--sand2)" opacity=".6"/><ellipse cx="200" cy="535" rx="130" ry="15" style="fill:var(--sand2)" opacity=".6"/><ellipse cx="860" cy="540" rx="100" ry="14" style="fill:var(--sand2)" opacity=".6"/>
+
+<!-- Bọt sóng trắng mịn vỗ bờ -->
+<path class="foam" d="M-1500 402L0 402Q250 372 500 394T1000 388L2500 388" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".95"/>
+<g class="foam" fill="#fff" opacity=".85">
+  <circle cx="350" cy="393" r="3"/><circle cx="362" cy="396" r="2"/><circle cx="480" cy="398" r="3.5"/><circle cx="630" cy="392" r="2.5"/><circle cx="760" cy="394" r="3"/>
+</g>
+
+<!-- Hàng dấu chân nhỏ mờ ảo trên cát dẫn từ mép nước -->
+<g style="fill:var(--foot)" opacity=".75">
+  <ellipse cx="450" cy="414" rx="5" ry="3" transform="rotate(25 450 414)"/>
+  <ellipse cx="465" cy="422" rx="5" ry="3" transform="rotate(20 465 422)"/>
+  <ellipse cx="478" cy="434" rx="5" ry="3" transform="rotate(30 478 434)"/>
+  <ellipse cx="494" cy="442" rx="5" ry="3" transform="rotate(22 494 442)"/>
+</g>
+
+<!-- Chú rùa con bò lên bãi cát dạo chơi -->
+<g class="turtle-patrol">
+  <g id="turtleObj" class="interactive" tabindex="0" role="button" aria-label="Chú rùa biển nhỏ">
+    <!-- Chân rùa -->
+    <ellipse class="turtle-flipper" cx="-6" cy="-9" rx="5" ry="2.5" fill="#66bb6a" transform="rotate(-35 -6 -9)"/>
+    <ellipse class="turtle-flipper" cx="-6" cy="9" rx="5" ry="2.5" fill="#66bb6a" transform="rotate(35 -6 9)"/>
+    <ellipse class="turtle-flipper" cx="7" cy="-7" rx="4" ry="2" fill="#66bb6a" transform="rotate(-25 7 -7)"/>
+    <ellipse class="turtle-flipper" cx="7" cy="7" rx="4" ry="2" fill="#66bb6a" transform="rotate(25 7 7)"/>
+    <!-- Đầu rùa -->
+    <g class="turtle-head">
+      <circle cx="-13" cy="0" r="4.5" fill="#81c784"/>
+      <circle cx="-14.5" cy="-1.5" r="1" fill="#222"/>
+    </g>
+    <!-- Mai rùa họa tiết -->
+    <ellipse cx="0" cy="0" rx="11" ry="8.5" fill="#2e7d32" stroke="#a5d6a7" stroke-width="1.5"/>
+    <path d="M-5,-4 L5,-4 L7,0 L5,4 L-5,4 L-7,0 Z" fill="none" stroke="#81c784" stroke-width="1"/>
+  </g>
+</g>
+
+<!-- LÁ CỜ CHỦ QUYỀN CẮM TRÊN BÃI BIỂN -->
+<g id="flagObj" class="interactive" tabindex="0" role="button" aria-label="Lá cờ chủ quyền của Ms. Nguyen Thao" transform="translate(650, 325)">
+  <ellipse cx="6" cy="96" rx="18" ry="4" fill="#d9b87c" opacity=".7"/>
+  <rect x="-2.5" y="0" width="5" height="98" rx="2.5" fill="#8d5524"/>
+  <circle cx="0" cy="-2" r="4.5" fill="#ffd166"/>
+  <g class="flag-wave" transform="translate(2.5, 4)">
+    <path d="M0,0 Q55,-6 110,2 T220,-2 L220,56 Q165,62 110,54 T0,58 Z" fill="#fff5f7" stroke="#ff8fa3" stroke-width="2"/>
+    <path d="M0,0 L12,0 L12,58 L0,58 Z" fill="#ff8fa3"/>
+    <path d="M108,11 L112,6 L116,11 L120,6 L124,11 L124,14 L108,14 Z" fill="#ffb703"/>
+    <text x="116" y="28" text-anchor="middle" font-family="Mali, sans-serif" font-weight="700" font-size="10.2" fill="#3d3554">This island is the property</text>
+    <text x="116" y="44" text-anchor="middle" font-family="Mali, sans-serif" font-weight="700" font-size="11.2" fill="#ff4d79">of Ms. Nguyen Thao.</text>
+  </g>
+</g>
+
+<!-- Cây dừa bên trái -->
+<path d="M140 530Q160 390 190 252" fill="none" style="stroke:var(--trunk)" stroke-width="16" stroke-linecap="round"/>
+<g style="fill:var(--leaf)"><ellipse cx="240" cy="248" rx="55" ry="12" transform="rotate(-165 190 248)"/><ellipse cx="240" cy="248" rx="55" ry="12" transform="rotate(-120 190 248)"/><ellipse cx="240" cy="248" rx="55" ry="12" transform="rotate(-65 190 248)"/><ellipse cx="240" cy="248" rx="55" ry="12" transform="rotate(-15 190 248)"/><ellipse cx="240" cy="248" rx="55" ry="12" transform="rotate(35 190 248)"/></g>
+<g id="coconutObj" class="interactive" tabindex="0" role="button" aria-label="Quả dừa">
+  <circle cx="176" cy="270" r="9" fill="#7a4a2a"/><circle cx="204" cy="270" r="11" fill="#8a552f"/><circle cx="200" cy="266" r="3" fill="#c78b59"/>
+</g>
+
+<!-- Đồ vật thực tế: Túi cói & Mũ cói rộng vành đặt dưới gốc dừa -->
+<g id="hatBagObj" class="interactive" tabindex="0" role="button" aria-label="Mũ cói và túi đi biển" transform="translate(85, 495)">
+  <ellipse cx="35" cy="26" rx="48" ry="8" fill="#d9b87c" opacity=".6"/>
+  <path d="M42,2 L74,2 L78,24 Q60,28 38,24 Z" fill="#e6be8a" stroke="#c69c6d" stroke-width="1.5"/>
+  <path d="M49,2 Q58,-12 67,2" fill="none" stroke="#a06131" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="24" cy="18" rx="28" ry="9" fill="#f7d99c" stroke="#dcb672" stroke-width="1.5"/>
+  <path d="M10,16 Q10,2 24,2 Q38,2 38,16 Z" fill="#fbe4b4" stroke="#dcb672" stroke-width="1.5"/>
+  <path d="M10,13 Q24,16 38,13" fill="none" stroke="#ff8fa3" stroke-width="3"/>
+</g>
+
+<!-- Vỏ sò, vỏ ốc & đá nhỏ trang trí trên cát -->
+<g id="shellObj" class="interactive" tabindex="0" role="button" aria-label="Vỏ sò hồng" transform="translate(400, 442)">
+  <ellipse cx="0" cy="0" rx="13" ry="9" fill="#ffd1dc"/>
+  <path d="M-8,-2 Q0,-9 8,-2 M-5,2 L0,-6 L5,2" fill="none" stroke="#ff8fa3" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<g transform="translate(615, 515) rotate(-20)">
+  <path d="M-10,0 Q0,-10 12,0 Q4,8 -10,0 Z" fill="#e2d4ff" stroke="#b8a1ff" stroke-width="1.2"/>
+  <path d="M-3,-2 Q2,-5 5,0" fill="none" stroke="#9d7eff" stroke-width="1.2"/>
+</g>
+<ellipse cx="705" cy="532" rx="10" ry="7" fill="#d4c5ff"/>
+<ellipse cx="300" cy="470" rx="9" ry="6" fill="#fff" opacity=".85"/>
+<circle cx="520" cy="512" r="5" fill="#ffe599"/><circle cx="531" cy="517" r="3.5" fill="#ffb703"/>
+
+<!-- Sao biển hồng xinh xắn -->
+<g id="starObj" class="interactive" tabindex="0" role="button" aria-label="Sao biển" transform="translate(790 505) rotate(-12) scale(1.35)">
+  <path d="M0-17L5-5L17-5L7 3L11 16L0 8L-11 16L-7 3L-17-5L-5-5Z" fill="#ff85a1"/><circle r="3.5" fill="#ffe0e9"/>
+</g>
+
+<!-- Đàn chim hải âu bay lượn nhẹ nhàng -->
+<g class="gull"><g transform="translate(0 90)"><circle r="30" fill="transparent"/><path class="flap" d="M-16 0q8-14 16 0q8-14 16 0" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g></g>
+<g class="gull2"><g transform="translate(0 130) scale(.75)"><path class="flap" d="M-16 0q8-14 16 0q8-14 16 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g>
+
+<!-- Đom đóm bay lấp lánh (chỉ hiện vào ban đêm) -->
+<g class="night-only" pointer-events="none">
+  <circle class="firefly" cx="150" cy="420" r="3.5"/>
+  <circle class="firefly" style="animation-delay:1.4s" cx="240" cy="390" r="3"/>
+  <circle class="firefly" style="animation-delay:2.8s" cx="680" cy="410" r="3.5"/>
+  <circle class="firefly" style="animation-delay:.9s" cx="850" cy="440" r="3"/>
+  <circle class="firefly" style="animation-delay:3.5s" cx="460" cy="470" r="2.8"/>
+</g>
+
+<!-- Chú cua nhỏ đi dạo trên bãi cát -->
+<g class="crab" id="crabWrap"><g id="crabObj" class="interactive" tabindex="0" role="button" aria-label="Chú cua nhỏ" transform="translate(330 525) scale(1.35)">
+  <ellipse rx="17" ry="11" fill="#ff8a5c"/><circle cx="-14" cy="-8" r="6.5" fill="#ff8a5c"/><circle cx="14" cy="-8" r="6.5" fill="#ff8a5c"/><circle cx="-5" cy="-11" r="2.8" fill="#fff"/><circle cx="5" cy="-11" r="2.8" fill="#fff"/><circle cx="-5" cy="-11" r="1.2" fill="#222"/><circle cx="5" cy="-11" r="1.2" fill="#222"/><path d="M-14 6l-8 6M14 6l8 6M-9 9l-5 7M9 9l5 7" stroke="#ff8a5c" stroke-width="3.5" stroke-linecap="round"/>
+</g></g>
+
+<!-- Chai thư chính (Bấm vào để mở trực tiếp) -->
+<g id="bt" tabindex="0" role="button" aria-label="Chai thư"><g id="btIn"><rect x="-7" y="-52" width="14" height="12" rx="3" fill="#e09c48" id="cork"/><path d="M-7 -40h14v14c0 4 15 8 15 24v36c0 8-6 12-12 12h-20c-6 0-12-4-12-12v-36c0-16 15-20 15-24z" fill="#fff" fill-opacity=".68" stroke="#fff" stroke-width="3"/><rect x="-9" y="2" width="18" height="34" rx="6" fill="#fffdf8" transform="rotate(-5)"/><rect x="-9" y="14" width="18" height="5" fill="var(--accent)" transform="rotate(-5)"/><path d="M-12 -4v40" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/></g></g>
+</svg>
+
+<div class="top-controls">
+  <button class="ui pill-btn" id="themeBtn">☀️ Cảnh: Sáng nắng vàng</button>
+  <button class="ui pill-btn" id="soundBtn" aria-pressed="false">🔇 Bật tiếng sóng</button>
+</div>
+<div class="ui" id="toast" role="status"></div>
+<div class="ui" id="story"><p id="line"></p><button class="btn" id="next"></button></div>
+
+<div class="overlay" id="letterBox" hidden><article class="paper" role="dialog" aria-modal="true" aria-labelledby="to" id="paper"></article></div>
+
+<script>
+var CFG={
+  friend:"Phuong Thao", sender:"Thu Thao",
+  letter:[
+    "I hope you have prepared yourself as fully as you can. Whether you have tried your best or not, whether you feel ready or not, I have nothing to give you\u2014neither knowledge nor experience. Those are things that should belong to you. All I can do is wish you every bit of luck that may come your way.",
+    "This is an opportunity for you to shine, so I hope it will be yours.",
+    "Whatever happens, I wish you the very best and hope you achieve a good result."
+  ],
+  closing:"Yours sincerely,"
+};
+
+var $=function(i){return document.getElementById(i)};
+var bt=$("bt"),btIn=$("btIn"),line=$("line"),next=$("next"),stage=0,tt;
+function place(x,y,r,s,t){bt.style.transition="transform "+t+"s ease-in-out";bt.style.transform="translate("+x+"px,"+y+"px) rotate("+r+"deg) scale("+s+")"}
+function say(t,b){line.textContent=t;next.hidden=!b;if(b)next.textContent=b}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function toast(t){var e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("show")},3800)}
+
+place(880,305,-15,.7,0);btIn.classList.add("bob");
+say("Một buổi sáng nắng vàng rực rỡ trên hòn đảo xinh đẹp. Có một chiếc chai chứa lá thư đang trôi dạt ngoài khơi...","Đón chai thư vào bờ");
+
+next.onclick=function(){
+  if(stage)return;stage=1;next.hidden=true;
+  say("Chiếc chai bồng bềnh trôi qua những con sóng xanh hiền hòa cùng đàn cá tung tăng bơi lội...");
+  place(600,335,-20,1,6);
+  setTimeout(function(){
+    say("Ngọn sóng êm dịu đã đưa chiếc chai dạt nhẹ lên bãi cát. Hãy chạm vào chai để đọc thư, hoặc khám phá các sinh vật và đồ vật quanh đảo nhé!");
+    btIn.classList.remove("bob");
+    place(520,462,45,1.15,3);
+    document.body.classList.add("ready");
+    stage=2;
+  },6000);
+};
+
+/* Chuyển đổi cảnh quan bằng nút bấm (Sáng -> Hoàng hôn -> Đêm đầy sao) */
+var themes=[
+  {cls:"", label:"☀️ Cảnh: Sáng nắng vàng"},
+  {cls:"sunset", label:"🌅 Cảnh: Hoàng hôn mộng mơ"},
+  {cls:"night", label:"✨ Cảnh: Đêm đầy sao"}
+];
+var themeIdx=0;
+$("themeBtn").onclick=function(){
+  themeIdx=(themeIdx+1)%themes.length;
+  document.body.classList.remove("sunset","night");
+  if(themes[themeIdx].cls)document.body.classList.add(themes[themeIdx].cls);
+  this.textContent=themes[themeIdx].label;
+};
+
+/* Tương tác với mặt nước & đàn cá */
+var fishTimer;
+$("waterZone").addEventListener("click",function(e){
+  var svg=$("scene"), pt=svg.createSVGPoint();
+  pt.x=e.clientX; pt.y=e.clientY;
+  var ctm=svg.getScreenCTM();
+  if(ctm){
+    var p=pt.matrixTransform(ctm.inverse());
+    var c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",p.x); c.setAttribute("cy",p.y); c.setAttribute("r","4");
+    c.setAttribute("class","ripple");
+    $("rippleLayer").appendChild(c);
+    setTimeout(function(){c.remove()},1500);
+  }
+  var fs=$("fishSchool");
+  fs.classList.add("flee");
+  clearTimeout(fishTimer);
+  fishTimer=setTimeout(function(){fs.classList.remove("flee")},2200);
+});
+
+/* Lời chúc ngẫu nhiên từ chú rùa con */
+var turtleWishes=[
+  "🐢 Rùa nhỏ rụt đầu vào mai: Chúc bạn luôn vững bước và tự tin trên hành trình phía trước!",
+  "🐢 Rùa con nhắn nhủ: Chậm mà chắc, mọi nỗ lực của bạn đều sẽ nở hoa rực rỡ!",
+  "🐢 Rùa biển gửi lời chúc: Chúc bạn bình tĩnh, sáng suốt và gặt hái kết quả thật như ý!",
+  "🐢 Rùa nhỏ mỉm cười: Chúc mọi điều may mắn và tốt đẹp nhất sẽ tìm đến với bạn!"
+];
+
+/* Tương tác với các vật thể & sinh vật trên bãi biển */
+function bindInteract(id, msgOrFn, fn){
+  var el=$(id);
+  if(!el)return;
+  var run=function(){
+    var txt=typeof msgOrFn==="function"?msgOrFn():msgOrFn;
+    toast(txt);
+    if(fn)fn(el);
+  };
+  el.addEventListener("click",run);
+  el.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();run()}});
+}
+
+bindInteract("flagObj","🚩 Hòn đảo xinh đẹp này thuộc chủ quyền của Ms. Nguyen Thao!");
+bindInteract("hatBagObj","👒 Chiếc mũ cói và túi đi biển đã sẵn sàng cho một ngày đầy nắng.");
+bindInteract("shellObj","🐚 Lắng nghe vỏ sò: Chúc bạn luôn tự tin, rạng rỡ và gặp thật nhiều may mắn!");
+bindInteract("starObj","⭐ Chú sao biển nhỏ gửi tới bạn một nguồn năng lượng tích cực!");
+bindInteract("coconutObj","🥥 Cây dừa rì rào trong gió biển mát lành.");
+bindInteract("crabObj","🦀 Cua nhỏ giật mình nép lại một chút rồi tiếp tục đi dạo!",function(){
+  var w=$("crabWrap");w.classList.add("scared");setTimeout(function(){w.classList.remove("scared")},1500);
+});
+bindInteract("turtleObj",function(){
+  return turtleWishes[Math.floor(Math.random()*turtleWishes.length)];
+},function(el){
+  el.classList.add("turtle-hiding");
+  setTimeout(function(){el.classList.remove("turtle-hiding")},1600);
+});
+
+/* Mở bức thư */
+function openLetter(){
+  if(stage<2){toast("Hãy bấm nút bên dưới để đón chai thư dạt vào bờ trước nhé!");return}
+  $("cork").style.transition="transform 1s cubic-bezier(.2,.7,.3,1),opacity 1s";
+  $("cork").style.transform="translate(16px,-130px) rotate(55deg)";
+  $("cork").style.opacity="0";
+  confetti();
+  setTimeout(showLetter,900);
+}
+
+bt.addEventListener("click",openLetter);
+bt.addEventListener("keydown",function(k){if(k.key==="Enter"||k.key===" "){k.preventDefault();openLetter()}});
+
+function showLetter(){
+  var h='<h2 id="to">My dear '+esc(CFG.friend)+',</h2>';
+  CFG.letter.forEach(function(t,i){h+='<p style="animation-delay:'+(.6+i*.7)+'s">'+esc(t)+'</p>'});
+  h+='<p class="sign" style="animation-delay:'+(.6+CFG.letter.length*.7)+'s">'+esc(CFG.closing)+'<br>'+esc(CFG.sender)+'</p><div style="text-align:center; margin-top:20px;"><button class="btn ghost" id="close">Cất thư lại</button></div>';
+  $("paper").innerHTML=h;$("letterBox").hidden=false;
+  $("close").onclick=function(){
+    $("letterBox").hidden=true;
+    $("cork").style.transform="";
+    $("cork").style.opacity="1";
+    bt.focus();
+  };
+}
+
+function confetti(){
+  var cs=["#ff6b8b","#ffd166","#48e5df","#7e57c2","#ff8fa3"];
+  for(var i=0;i<50;i++){
+    var d=document.createElement("div");d.className="cf";
+    d.style.left=Math.random()*100+"vw";
+    d.style.background=cs[i%5];
+    d.style.animationDuration=(2+Math.random()*2.5)+"s";
+    d.style.animationDelay=Math.random()*0.6+"s";
+    document.body.appendChild(d);
+    setTimeout(function(x){x.remove()},5500,d);
+  }
+}
+
+/* Âm thanh tiếng sóng vỗ nhẹ nhàng (Web Audio API) */
+var audioCtx, isPlaying=false;
+$("soundBtn").onclick=function(){
+  if(!isPlaying){
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      audioCtx=new AC();
+      var bufSize=audioCtx.sampleRate*4,buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate),data=buf.getChannelData(0);
+      for(var i=0;i<bufSize;i++)data[i]=Math.random()*2-1;
+      var noise=audioCtx.createBufferSource();noise.buffer=buf;noise.loop=true;
+      var filter=audioCtx.createBiquadFilter();filter.type="lowpass";filter.frequency.value=320;
+      var gain=audioCtx.createGain();gain.gain.value=0.04;
+      noise.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);
+      noise.start();
+    }else{audioCtx.resume()}
+    isPlaying=true;this.textContent="🔊 Đang phát tiếng sóng";this.setAttribute("aria-pressed","true");
+  }else{
+    audioCtx.suspend();isPlaying=false;this.textContent="🔇 Bật tiếng sóng";this.setAttribute("aria-pressed","false");
+  }
+};
+</script>
+</body>
+</html>
